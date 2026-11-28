@@ -1,4 +1,7 @@
-// The World in One Day - 27 November 2026. v1.
+// The World in One Day - 27 November 2026. v2.
+// v2 fixes (from the v1 render): card 9 headline reworded to all-caps
+// (the font has no lowercase, so 's' rendered as '?'), card 5 headline
+// 'GERMANY APPROVES', lead jet enlarged ~2x with a missile trail.
 // A make.fun news-image entry. Draws a 1024x1024 newspaper front page in
 // pure code (Node 22, standard library only) and writes /output/entry.png.
 // No network, no external assets, deterministic: two runs are byte-identical.
@@ -282,11 +285,11 @@ const BIG = [
 
 const SMALL = [
   { n: 4, draw: drawStocks, kick: 'SHANGHAI', head: ['CHINA STOCKS', 'SOAR +7.2%'], sum: ['SHENZHEN +7.24%'], src: 'CNBC', status: 'OFFICIAL', region: 'E ASIA' },
-  { n: 5, draw: drawShield, kick: 'BERLIN', head: ['GERMANY OKs', '€139BN'], sum: ['DEFENCE BUDGET'], src: 'REUTERS', status: 'OFFICIAL', region: 'EUROPE' },
+  { n: 5, draw: drawShield, kick: 'BERLIN', head: ['GERMANY', 'APPROVES'], sum: ['€139BN DEFENCE'], src: 'REUTERS', status: 'OFFICIAL', region: 'EUROPE' },
   { n: 6, draw: drawBallot, kick: 'MADRID', head: ['SPAIN VOTES', 'SUNDAY'], sum: ['RIGHT LEADS POLLS'], src: 'BBC', status: 'REPORTED', region: 'EUROPE' },
   { n: 7, draw: drawEU, kick: 'BRUSSELS', head: ['EU BUDGET', 'TALKS FAIL'], sum: ['NO DEAL IN 2 DAYS'], src: 'EURONEWS', status: 'OFFICIAL', region: 'EUROPE' },
   { n: 8, draw: drawDrone, kick: 'ROME', head: ['DRONE WAS', 'MADE IN IRAN'], sum: ['TAJANI CONFIRMS'], src: 'MEE', status: 'REPORTED', region: 'MID EAST' },
-  { n: 9, draw: drawStorm, kick: 'NEW YORK', head: ['STORMS LEAVE', '100,000s DARK'], sum: ['~400 FLIGHTS AXED'], src: 'BBC', status: 'CONFIRMED', region: 'N AMERICA' },
+  { n: 9, draw: drawStorm, kick: 'NEW YORK', head: ['STORMS CUT', '100,000S DARK'], sum: ['~400 FLIGHTS AXED'], src: 'BBC', status: 'CONFIRMED', region: 'N AMERICA' },
   { n: 10, draw: drawGaza, kick: 'GAZA', head: ['GAZA STRIKES', 'KILL 4'], sum: ["CHIEF'S SON LIVES"], src: 'AL JAZEERA', status: 'REPORTED', region: 'MID EAST' },
   { n: 11, draw: drawRecession, kick: 'PARIS', head: ['FRANCE IN', 'RECESSION'], sum: ['GDP SHRINKS AGAIN'], src: 'REUTERS', status: 'OFFICIAL', region: 'EUROPE' },
   { n: 12, draw: drawCart, kick: 'NEW YORK', head: ['BLACK FRIDAY', 'SALES $13BN'], sum: ['ONLINE UP 12.8%'], src: 'REUTERS', status: 'CONFIRMED', region: 'N AMERICA' },

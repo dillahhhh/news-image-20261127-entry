@@ -46,17 +46,26 @@ export function drawShip(g, x, y, w, h) {
   g.rect(x, seaY, w, h - Math.floor(h * 0.66), [20, 52, 96]);
   // Small low sun, top-left (kept small so it never reads as the blast).
   g.circle(x + Math.floor(w * 0.10), y + Math.floor(h * 0.20), Math.floor(w * 0.028), ORANGE);
-  // Jet, upper centre: swept delta wing + fuselage + long white contrail.
+  // Jet, upper centre, ~2x the old size so it reads at 300px: swept
+  // delta wing + fuselage, a long thick white contrail behind it, and
+  // an orange missile trail diving from its nose to the stern blast.
   // It flies left-to-right, diving toward the ship's stern.
-  const jx = x + Math.floor(w * 0.52), jy = y + Math.floor(h * 0.18);
-  g.line(jx - Math.floor(w * 0.30), jy + Math.floor(h * 0.10), jx - Math.floor(w * 0.02), jy + Math.floor(h * 0.02), WHITE, 3);
-  g.tri(jx, jy - Math.floor(h * 0.02), jx + Math.floor(w * 0.07), jy + Math.floor(h * 0.04), jx, jy + Math.floor(h * 0.06), DARK);
-  g.tri(jx - Math.floor(w * 0.01), jy, jx + Math.floor(w * 0.03), jy + Math.floor(h * 0.10), jx + Math.floor(w * 0.05), jy + Math.floor(h * 0.02), DARK);
-  g.tri(jx - Math.floor(w * 0.01), jy, jx + Math.floor(w * 0.03), jy - Math.floor(h * 0.08), jx + Math.floor(w * 0.05), jy + Math.floor(h * 0.02), DARK);
+  const jx = x + Math.floor(w * 0.52), jy = y + Math.floor(h * 0.20);
+  g.line(jx - Math.floor(w * 0.48), jy + Math.floor(h * 0.20), jx - Math.floor(w * 0.04), jy + Math.floor(h * 0.04), WHITE, 4);
+  g.tri(jx, jy - Math.floor(h * 0.04), jx + Math.floor(w * 0.14), jy + Math.floor(h * 0.08), jx, jy + Math.floor(h * 0.12), DARK);
+  g.tri(jx - Math.floor(w * 0.02), jy, jx + Math.floor(w * 0.06), jy + Math.floor(h * 0.20), jx + Math.floor(w * 0.10), jy + Math.floor(h * 0.04), DARK);
+  g.tri(jx - Math.floor(w * 0.02), jy, jx + Math.floor(w * 0.06), jy - Math.floor(h * 0.16), jx + Math.floor(w * 0.10), jy + Math.floor(h * 0.04), DARK);
   // Big layered explosion at the stern (right end of the hull), with
   // grey smoke puffs rising above it — the blast, not a second sun.
   const fx = x + Math.floor(w * 0.80);
   const hullY = seaY - Math.floor(h * 0.10);
+  // Missile trail: bright orange streak from the jet's nose diving to
+  // the stern blast, yellow missile dot part-way down it. Drawn before
+  // the blast circles so its tip tucks into the explosion.
+  const mx0 = jx + Math.floor(w * 0.13), my0 = jy + Math.floor(h * 0.06);
+  const mx1 = fx - Math.floor(w * 0.06), my1 = hullY - Math.floor(h * 0.16);
+  g.line(mx0, my0, mx1, my1, ORANGE, 3);
+  g.circle(mx0 + Math.floor((mx1 - mx0) * 0.62), my0 + Math.floor((my1 - my0) * 0.62), 3, YELLOW);
   g.circle(fx + Math.floor(w * 0.02), hullY - Math.floor(h * 0.26), Math.floor(w * 0.045), GREY);
   g.circle(fx - Math.floor(w * 0.03), hullY - Math.floor(h * 0.32), Math.floor(w * 0.035), LIGHTGREY);
   g.circle(fx, hullY - Math.floor(h * 0.10), Math.floor(w * 0.075), RED);
