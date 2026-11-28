@@ -44,33 +44,41 @@ export function drawShip(g, x, y, w, h) {
   // Sea, bottom third.
   const seaY = y + Math.floor(h * 0.66);
   g.rect(x, seaY, w, h - Math.floor(h * 0.66), [20, 52, 96]);
-  // Small low sun, top-left (kept small so it never reads as the blast).
-  g.circle(x + Math.floor(w * 0.10), y + Math.floor(h * 0.20), Math.floor(w * 0.028), ORANGE);
-  // Jet, upper centre, ~2x the old size so it reads at 300px: swept
-  // delta wing + fuselage, a long thick white contrail behind it, and
-  // an orange missile trail diving from its nose to the stern blast.
-  // It flies left-to-right, diving toward the ship's stern.
-  const jx = x + Math.floor(w * 0.52), jy = y + Math.floor(h * 0.20);
-  g.line(jx - Math.floor(w * 0.48), jy + Math.floor(h * 0.20), jx - Math.floor(w * 0.04), jy + Math.floor(h * 0.04), WHITE, 4);
-  g.tri(jx, jy - Math.floor(h * 0.04), jx + Math.floor(w * 0.14), jy + Math.floor(h * 0.08), jx, jy + Math.floor(h * 0.12), DARK);
-  g.tri(jx - Math.floor(w * 0.02), jy, jx + Math.floor(w * 0.06), jy + Math.floor(h * 0.20), jx + Math.floor(w * 0.10), jy + Math.floor(h * 0.04), DARK);
-  g.tri(jx - Math.floor(w * 0.02), jy, jx + Math.floor(w * 0.06), jy - Math.floor(h * 0.16), jx + Math.floor(w * 0.10), jy + Math.floor(h * 0.04), DARK);
+  // NO sun in this scene: the blast must be the only orange disc, or the
+  // picture reads as a sunset, not a strike.
+  // Jet, upper centre, the SUBJECT of the scene: a big WHITE delta-wing
+  // aircraft (fuselage + swept wing + tailfin) flying left-to-right and
+  // diving at the stern, drawn with a dark 2px shadow copy behind it so
+  // the white shape pops off the purple dusk sky. ~0.28w long, so it
+  // still reads as a jet at a 300px thumbnail.
+  const jx = x + Math.floor(w * 0.40), jy = y + Math.floor(h * 0.20);
+  // Long bright white contrail from the tail, up-left (drawn first).
+  g.line(jx - Math.floor(w * 0.13), jy, x + Math.floor(w * 0.02), jy - Math.floor(h * 0.08), WHITE, 4);
+  // Fuselage: long slender dart, nose right.
+  g.tri(jx + Math.floor(w * 0.15) + 2, jy + 2, jx - Math.floor(w * 0.13) + 2, jy - Math.floor(h * 0.05) + 2, jx - Math.floor(w * 0.13) + 2, jy + Math.floor(h * 0.05) + 2, DARK);
+  g.tri(jx + Math.floor(w * 0.15), jy, jx - Math.floor(w * 0.13), jy - Math.floor(h * 0.05), jx - Math.floor(w * 0.13), jy + Math.floor(h * 0.05), WHITE);
+  // Main delta wing, swept back below the fuselage.
+  g.tri(jx + Math.floor(w * 0.03) + 2, jy + Math.floor(h * 0.01) + 2, jx - Math.floor(w * 0.09) + 2, jy + Math.floor(h * 0.17) + 2, jx + Math.floor(w * 0.07) + 2, jy + Math.floor(h * 0.01) + 2, DARK);
+  g.tri(jx + Math.floor(w * 0.03), jy + Math.floor(h * 0.01), jx - Math.floor(w * 0.09), jy + Math.floor(h * 0.17), jx + Math.floor(w * 0.07), jy + Math.floor(h * 0.01), WHITE);
+  // Tailfin, vertical at the tail.
+  g.tri(jx - Math.floor(w * 0.08) + 2, jy - Math.floor(h * 0.01) + 2, jx - Math.floor(w * 0.12) + 2, jy - Math.floor(h * 0.15) + 2, jx - Math.floor(w * 0.04) + 2, jy - Math.floor(h * 0.01) + 2, DARK);
+  g.tri(jx - Math.floor(w * 0.08), jy - Math.floor(h * 0.01), jx - Math.floor(w * 0.12), jy - Math.floor(h * 0.15), jx - Math.floor(w * 0.04), jy - Math.floor(h * 0.01), WHITE);
   // Big layered explosion at the stern (right end of the hull), with
   // grey smoke puffs rising above it — the blast, not a second sun.
-  const fx = x + Math.floor(w * 0.80);
+  const fx = x + Math.floor(w * 0.76);
   const hullY = seaY - Math.floor(h * 0.10);
   // Missile trail: bright orange streak from the jet's nose diving to
   // the stern blast, yellow missile dot part-way down it. Drawn before
   // the blast circles so its tip tucks into the explosion.
-  const mx0 = jx + Math.floor(w * 0.13), my0 = jy + Math.floor(h * 0.06);
+  const mx0 = jx + Math.floor(w * 0.15), my0 = jy + Math.floor(h * 0.01);
   const mx1 = fx - Math.floor(w * 0.06), my1 = hullY - Math.floor(h * 0.16);
-  g.line(mx0, my0, mx1, my1, ORANGE, 3);
+  g.line(mx0, my0, mx1, my1, ORANGE, 4);
   g.circle(mx0 + Math.floor((mx1 - mx0) * 0.62), my0 + Math.floor((my1 - my0) * 0.62), 3, YELLOW);
   g.circle(fx + Math.floor(w * 0.02), hullY - Math.floor(h * 0.26), Math.floor(w * 0.045), GREY);
   g.circle(fx - Math.floor(w * 0.03), hullY - Math.floor(h * 0.32), Math.floor(w * 0.035), LIGHTGREY);
-  g.circle(fx, hullY - Math.floor(h * 0.10), Math.floor(w * 0.075), RED);
-  g.circle(fx, hullY - Math.floor(h * 0.08), Math.floor(w * 0.055), ORANGE);
-  g.circle(fx, hullY - Math.floor(h * 0.05), Math.floor(w * 0.035), YELLOW);
+  g.circle(fx, hullY - Math.floor(h * 0.10), Math.floor(w * 0.070), RED);
+  g.circle(fx, hullY - Math.floor(h * 0.08), Math.floor(w * 0.050), ORANGE);
+  g.circle(fx, hullY - Math.floor(h * 0.05), Math.floor(w * 0.032), YELLOW);
   // Tall dark hull: long rectangle with raked bow (left).
   const hullH = Math.floor(h * 0.24);
   g.rect(x + Math.floor(w * 0.10), hullY, Math.floor(w * 0.74), hullH, [24, 24, 30]);
@@ -340,9 +348,10 @@ export function drawVaccine(g, x, y, w, h) {
   g.rect(vx + Math.floor(vw * 0.15), y + Math.floor(h * 0.14), Math.floor(vw * 0.7), Math.floor(h * 0.08), NAVY);
   // Liquid.
   g.rect(vx + 2, y + Math.floor(h * 0.58), vw - 4, Math.floor(h * 0.26), TEAL);
-  // Green cross badge, right.
-  const cx = x + Math.floor(w * 0.72), cy = y + Math.floor(h * 0.42);
-  g.circle(cx, cy, Math.floor(w * 0.13), GREEN);
+  // Green cross badge, right — kept small and low so it never touches
+  // the RFI source chip at the top-right corner of the cell.
+  const cx = x + Math.floor(w * 0.66), cy = y + Math.floor(h * 0.55);
+  g.circle(cx, cy, Math.floor(w * 0.10), GREEN);
   g.rect(cx - 2, cy - Math.floor(h * 0.16), 4, Math.floor(h * 0.32), WHITE);
   g.rect(cx - Math.floor(w * 0.06), cy - 2, Math.floor(w * 0.12), 4, WHITE);
 }

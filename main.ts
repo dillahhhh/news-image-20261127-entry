@@ -1,7 +1,13 @@
-// The World in One Day - 27 November 2026. v2.
-// v2 fixes (from the v1 render): card 9 headline reworded to all-caps
-// (the font has no lowercase, so 's' rendered as '?'), card 5 headline
-// 'GERMANY APPROVES', lead jet enlarged ~2x with a missile trail.
+// The World in One Day - 27 November 2026. v3.
+// v3 fixes (Gemini 6.5/10 REVISI + Mistral 7.5/10 REVISI on v2, both
+// agreed the lead read as "burning ship at sunset", not a jet strike):
+// lead redrawn — sun DROPPED (blast must be the only orange disc),
+// jet rebuilt as a big WHITE delta-wing aircraft with a dark shadow
+// copy so it pops off the purple sky, bright unbroken missile trail;
+// card 5 headline now a complete clause ('GERMANY OKS / €139BN');
+// card 9 '100K+ IN DARK' + 'NEARLY 400 AXED'; index #8 reworded;
+// map pins de-clustered with leader lines; card 14 cross moved so the
+// RFI chip no longer overlaps it.
 // A make.fun news-image entry. Draws a 1024x1024 newspaper front page in
 // pure code (Node 22, standard library only) and writes /output/entry.png.
 // No network, no external assets, deterministic: two runs are byte-identical.
@@ -246,8 +252,15 @@ const MAP_ROWS = [
   [[20, 21]],
 ];
 
-// Map pins: [story number, col, row, region key]. Spread so no two pins
-// overlap (US east coast + western Europe are the crowded spots).
+// Map pins: [story number, col, row, region key]. Crowded spots (US east
+// coast, western Europe) get badge offsets [dx, dy] in px: the badge is
+// drawn at the offset position with a thin leader line from a dot at the
+// true location, so no two pin numbers ever touch.
+const PIN_OFFSETS = {
+  2: [-12, -8], 3: [0, 10], 5: [10, -14], 6: [-16, 10], 7: [16, -10],
+  8: [6, 14], 10: [22, 10], 11: [-14, 0], 12: [-12, 8], 13: [16, 2],
+  15: [-20, -12],
+};
 const MAP_PINS = [
   [1, 42, 8, 'MID EAST'],
   [2, 14, 5, 'N AMERICA'],
@@ -285,11 +298,11 @@ const BIG = [
 
 const SMALL = [
   { n: 4, draw: drawStocks, kick: 'SHANGHAI', head: ['CHINA STOCKS', 'SOAR +7.2%'], sum: ['SHENZHEN +7.24%'], src: 'CNBC', status: 'OFFICIAL', region: 'E ASIA' },
-  { n: 5, draw: drawShield, kick: 'BERLIN', head: ['GERMANY', 'APPROVES'], sum: ['€139BN DEFENCE'], src: 'REUTERS', status: 'OFFICIAL', region: 'EUROPE' },
+  { n: 5, draw: drawShield, kick: 'BERLIN', head: ['GERMANY OKS', '€139BN'], sum: ['DEFENCE BUDGET'], src: 'REUTERS', status: 'OFFICIAL', region: 'EUROPE' },
   { n: 6, draw: drawBallot, kick: 'MADRID', head: ['SPAIN VOTES', 'SUNDAY'], sum: ['RIGHT LEADS POLLS'], src: 'BBC', status: 'REPORTED', region: 'EUROPE' },
   { n: 7, draw: drawEU, kick: 'BRUSSELS', head: ['EU BUDGET', 'TALKS FAIL'], sum: ['NO DEAL IN 2 DAYS'], src: 'EURONEWS', status: 'OFFICIAL', region: 'EUROPE' },
   { n: 8, draw: drawDrone, kick: 'ROME', head: ['DRONE WAS', 'MADE IN IRAN'], sum: ['TAJANI CONFIRMS'], src: 'MEE', status: 'REPORTED', region: 'MID EAST' },
-  { n: 9, draw: drawStorm, kick: 'NEW YORK', head: ['STORMS CUT', '100,000S DARK'], sum: ['~400 FLIGHTS AXED'], src: 'BBC', status: 'CONFIRMED', region: 'N AMERICA' },
+  { n: 9, draw: drawStorm, kick: 'NEW YORK', head: ['STORMS CUT', '100K+ IN DARK'], sum: ['NEARLY 400 AXED'], src: 'BBC', status: 'CONFIRMED', region: 'N AMERICA' },
   { n: 10, draw: drawGaza, kick: 'GAZA', head: ['GAZA STRIKES', 'KILL 4'], sum: ["CHIEF'S SON LIVES"], src: 'AL JAZEERA', status: 'REPORTED', region: 'MID EAST' },
   { n: 11, draw: drawRecession, kick: 'PARIS', head: ['FRANCE IN', 'RECESSION'], sum: ['GDP SHRINKS AGAIN'], src: 'REUTERS', status: 'OFFICIAL', region: 'EUROPE' },
   { n: 12, draw: drawCart, kick: 'NEW YORK', head: ['BLACK FRIDAY', 'SALES $13BN'], sum: ['ONLINE UP 12.8%'], src: 'REUTERS', status: 'CONFIRMED', region: 'N AMERICA' },
@@ -307,7 +320,7 @@ const INDEX = [
   [5, 'BERLIN - €139BN DEFENCE', 'EUROPE'],
   [6, 'MADRID - SPAIN VOTES SUNDAY', 'EUROPE'],
   [7, 'BRUSSELS - BUDGET TALKS FAIL', 'EUROPE'],
-  [8, 'ROME - KUWAIT DRONE IRANIAN', 'MID EAST'],
+  [8, 'ROME - DRONE MADE IN IRAN', 'MID EAST'],
   [9, 'NEW YORK - STORMS CUT POWER', 'N AMERICA'],
   [10, 'GAZA - STRIKES KILL 4', 'MID EAST'],
   [11, 'PARIS - FRANCE IN RECESSION', 'EUROPE'],
@@ -484,9 +497,16 @@ function drawPage() {
     const py = mapY + pin[2] * cell + 2;
     const s = String(pin[0]);
     const bw2 = fontWidth(SANS[12], s) + 8;
-    g.rect(px - bw2 / 2 - 1, py - 7, bw2 + 2, 14, WHITE);
-    g.rect(px - bw2 / 2, py - 6, bw2, 12, REGION_COLORS[pin[3]]);
-    drawFont(g, px - fontWidth(SANS[12], s) / 2, py + 4, SANS[12], s, WHITE);
+    const off = PIN_OFFSETS[pin[0]];
+    const bx = off ? px + off[0] : px;
+    const by = off ? py + off[1] : py;
+    if (off) {
+      g.circle(px, py, 3, REGION_COLORS[pin[3]]);
+      g.line(px, py, bx, by, REGION_COLORS[pin[3]], 1);
+    }
+    g.rect(bx - bw2 / 2 - 1, by - 7, bw2 + 2, 14, WHITE);
+    g.rect(bx - bw2 / 2, by - 6, bw2, 12, REGION_COLORS[pin[3]]);
+    drawFont(g, bx - fontWidth(SANS[12], s) / 2, by + 4, SANS[12], s, WHITE);
   }
   drawFont(g, 36, boxY + 168, SANS[14], 'PINS COLOURED BY REGION', GREY);
   drawFont(g, 36, boxY + 188, SANS[14], '15 STORIES • 27 NOV 2026', GREY);
